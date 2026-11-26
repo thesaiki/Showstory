@@ -178,7 +178,22 @@ compliance officer's view, before feeds go live.
 - **Consent and deletion** as first-class features (PIPEDA plus TRESA s.12), not settings buried in a menu.
 - **Staging first:** separate `ca-central` staging environment before any production resource.
 
-## 7. Decisions needed from you to close Phase 1
+## 7. Decisions (recorded 2026-11-26)
+
+| # | Decision | Effect |
+|---|---|---|
+| D1 | **Listing import is in the MVP.** | Delivered as import of *listing facts* (paste-and-parse, URL parsing, manual), with licensed feed adapters built but switched off until an agreement exists. No scraping, and no copying of photos or remarks. See Phase 2 §4. |
+| D2 | **GTA only** for the pilot | Data loaders target Toronto, Peel, York, Durham and Halton, and the TRCA, CVC, LSRCA, CLOCA and Conservation Halton flood layers. |
+| D3 | **No legal budget** | R1 and the RECO advertising question stay open. The design keeps to the lowest-risk reading. |
+| D4 | Read-only Linode checks approved | Done through the public API (no token). See the R7 update below. |
+
+**R7 update (verified 2026-11-26 against `GET https://api.linode.com/v4/regions`):**
+`ca-central` (Toronto) lists Linodes, GPU Linodes, Kubernetes, Managed Databases, Block Storage
+(with encryption), NodeBalancers, Cloud Firewall, VLANs and Backups. **It does not list
+Object Storage.** Object Storage is offered in 13 regions, none of them in Canada (the nearest
+are `us-ord` Chicago and `us-sea` Seattle). Phase 2 handles this.
+
+## 8. Original questions to close Phase 1
 
 1. Accept A1 (no listing import at MVP)?
 2. Pilot geography (A2) and a pilot realtor (A8)?
