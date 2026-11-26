@@ -7,7 +7,7 @@ import { uuidv7 } from "@showstory/domain";
 import { buildApp } from "../src/app.js";
 import { createPool, type Db } from "../src/db.js";
 import { migrate } from "../src/migrate.js";
-import { LocalBlobStore, MemoryMailer } from "../src/services.js";
+import { LocalBlobStore, MemoryMailer, buildConsent } from "../src/services.js";
 
 const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://postgres:postgres@localhost:5432/postgres";
 
@@ -31,7 +31,7 @@ export async function harness(): Promise<Harness> {
   await migrate(db);
   const mailer = new MemoryMailer();
   const blobs = new LocalBlobStore(await mkdtemp(path.join(os.tmpdir(), "ss-blobs-")));
-  const app = buildApp({ db, mailer, blobs, jwtSecret: "test-secret-test-secret-test-secret!!", appUrl: "https://app.test" });
+  const app = buildApp({ db, mailer, blobs, jwtSecret: "test-secret-test-secret-test-secret!!", appUrl: "https://app.test", consent: buildConsent("Test Operator Inc.") });
   await app.ready();
   return {
     app,
@@ -76,8 +76,4 @@ export function as(h: Harness, token: string) {
     patch: (url: string, payload?: unknown, k?: string | null) => call("PATCH", url, payload, k),
     put: (url: string, payload?: unknown, k?: string | null) => call("PUT", url, payload, k),
   };
-}
-
-export async function consentBody() {
-  return { consentVersion: "2026-11-26.1" };
 }

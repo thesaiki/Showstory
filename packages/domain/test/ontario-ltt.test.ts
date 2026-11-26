@@ -19,6 +19,12 @@ describe("Ontario land transfer tax", () => {
     expect(taxFromBrackets(dollars(2_500_000), on)).toBe(dollars(48_975));
   });
 
+  it("matches ontario.ca's shortcut formulas for one or two SFRs", () => {
+    // ontario.ca: up to $400,000: VOC × 0.015 − $1,525; over $400,000: VOC × 0.02 − $3,525
+    for (const p of [300_000, 400_000]) expect(taxFromBrackets(dollars(p), on)).toBe(dollars(p * 0.015 - 1_525));
+    for (const p of [400_001, 750_000, 1_999_999]) expect(taxFromBrackets(dollars(p), on)).toBe(dollars(p * 0.02 - 3_525));
+  });
+
   it("is zero at zero", () => {
     expect(taxFromBrackets(0, on)).toBe(0);
   });
@@ -62,8 +68,18 @@ describe("Toronto MLTT", () => {
     expect(q.total).toBe(0);
   });
 
-  it("flags quotes built on unverified tables", () => {
+  it("does not flag current brackets, which were checked against ontario.ca and toronto.ca", () => {
     const q = quoteLtt({ price: dollars(800_000), closingDate: "2026-11-26", inToronto: true, firstTimeBuyer: false });
+    expect(q.needsVerification).toBe(false);
+  });
+
+  it("flags first-time-buyer refunds, whose caps are not yet officially verified", () => {
+    const q = quoteLtt({ price: dollars(800_000), closingDate: "2026-11-26", inToronto: true, firstTimeBuyer: true });
+    expect(q.needsVerification).toBe(true);
+  });
+
+  it("flags Toronto's pre-April-2026 brackets as unverified", () => {
+    const q = quoteLtt({ price: dollars(800_000), closingDate: "2026-03-01", inToronto: true, firstTimeBuyer: false });
     expect(q.needsVerification).toBe(true);
   });
 });

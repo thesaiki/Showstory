@@ -5,7 +5,6 @@ import { randomToken, requireUser, sha256 } from "../auth.js";
 import { memberRole, requireRealtor, storyOf } from "../access.js";
 import { HttpError, forbidden, notFound } from "../errors.js";
 import { idempotent } from "../idempotency.js";
-import { CONSENT, CONSENT_SHA256 } from "../services.js";
 import type { Deps } from "../app.js";
 
 const INVITE_TTL_DAYS = 14;
@@ -138,14 +137,15 @@ export async function storyRoutes(app: FastifyInstance, deps: Deps) {
     });
   });
 
-  app.get("/consent", async () => ({ ...CONSENT, sha256: CONSENT_SHA256 }));
+  app.get("/consent", async () => deps.consent);
 
   app.post("/invitations/:token/accept", async (req, reply) => {
     const userId = requireUser(req);
     const { token } = z.object({ token: z.string().min(20) }).parse(req.params);
     const body = z.object({ consentVersion: z.string(), consentSha256: z.string(), displayName: z.string().min(1).max(80).optional() }).parse(req.body);
-    if (body.consentVersion !== CONSENT.version || body.consentSha256 !== CONSENT_SHA256)
-      throw new HttpError(409, "consent_outdated", "Please review the current consent text", { consent: { ...CONSENT, sha256: CONSENT_SHA256 } });
+    const CONSENT = deps.consent;
+    if (body.consentVersion !== CONSENT.version || body.consentSha256 !== CONSENT.sha256)
+      throw new HttpError(409, "consent_outdated", "Please review the current consent text", { consent: CONSENT });
     return idempotent(db, req, reply, userId, async (tx) => {
       const { rows } = await tx.query(
         `SELECT i.id, i.story_id, i.email, i.accepted_by, i.expires_at > now() AS live, u.email AS user_email
@@ -167,7 +167,7 @@ export async function storyRoutes(app: FastifyInstance, deps: Deps) {
         `INSERT INTO consent (id, user_id, story_id, purpose, text_version, text_sha256)
          SELECT $1, $2, $3, $4, $5, $6
           WHERE NOT EXISTS (SELECT 1 FROM consent WHERE user_id = $2 AND story_id = $3 AND text_version = $5 AND revoked_at IS NULL)`,
-        [uuidv7(), userId, inv.story_id, CONSENT.purpose, CONSENT.version, CONSENT_SHA256],
+        [uuidv7(), userId, inv.story_id, CONSENT.purpose, CONSENT.version, CONSENT.sha256],
       );
       if (body.displayName) await tx.query("UPDATE app_user SET display_name = $2 WHERE id = $1", [userId, body.displayName]);
       await tx.query("INSERT INTO audit_log (actor_user_id, story_id, action) VALUES ($1, $2, 'consent.grant')", [userId, inv.story_id]);

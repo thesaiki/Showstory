@@ -22,8 +22,12 @@ export interface LttRateTable {
   brackets: Bracket[];
   firstTimeBuyerRefundMax: Cents;
   sourceUrl: string;
-  /** "official" once checked against the government page; "secondary" until then. */
+  /** Brackets: "official" once checked against the government page; "secondary" until then. */
   verification: "official" | "secondary";
+  /** The first-time-buyer refund cap is verified separately: the rate pages don't state it. */
+  refundVerification: "official" | "secondary";
+  /** Date and URL the brackets were last checked against, when official. */
+  verifiedOn?: string;
 }
 
 const ON_BRACKETS: Bracket[] = [
@@ -52,7 +56,9 @@ export const LTT_TABLES: LttRateTable[] = [
     brackets: ON_BRACKETS,
     firstTimeBuyerRefundMax: dollars(4_000),
     sourceUrl: "https://www.ontario.ca/document/land-transfer-tax/calculating-land-transfer-tax",
-    verification: "secondary",
+    verification: "official",
+    refundVerification: "secondary",
+    verifiedOn: "2026-11-26",
   },
   {
     id: "toronto-mltt-2024",
@@ -72,6 +78,7 @@ export const LTT_TABLES: LttRateTable[] = [
     sourceUrl:
       "https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/municipal-land-transfer-tax-mltt-rates-and-fees",
     verification: "secondary",
+    refundVerification: "secondary",
   },
   {
     id: "toronto-mltt-2026-04",
@@ -90,7 +97,9 @@ export const LTT_TABLES: LttRateTable[] = [
     firstTimeBuyerRefundMax: dollars(4_475),
     sourceUrl:
       "https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/municipal-land-transfer-tax-mltt-rates-and-fees",
-    verification: "secondary",
+    verification: "official",
+    refundVerification: "secondary",
+    verifiedOn: "2026-11-26",
   },
 ];
 
@@ -159,6 +168,8 @@ export function quoteLtt(input: {
     municipalRefund,
     total: provincial - provincialRefund + municipal - municipalRefund,
     tables: used.map((t) => t.id),
-    needsVerification: used.some((t) => t.verification !== "official"),
+    needsVerification: used.some(
+      (t) => t.verification !== "official" || (input.firstTimeBuyer && t.refundVerification !== "official"),
+    ),
   };
 }

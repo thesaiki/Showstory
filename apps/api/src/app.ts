@@ -3,7 +3,7 @@ import { ZodError } from "zod";
 import { verifyAccessToken } from "./auth.js";
 import type { Db } from "./db.js";
 import { HttpError } from "./errors.js";
-import type { BlobStore, Mailer } from "./services.js";
+import type { BlobStore, ConsentText, Mailer } from "./services.js";
 import { authRoutes } from "./routes/auth.js";
 import { storyRoutes } from "./routes/stories.js";
 import { listingRoutes } from "./routes/listings.js";
@@ -17,6 +17,7 @@ export interface Deps {
   blobs: BlobStore;
   jwtSecret: string;
   appUrl: string;
+  consent: ConsentText;
   now?: () => number;
 }
 
