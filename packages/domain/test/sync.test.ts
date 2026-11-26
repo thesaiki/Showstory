@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MemoryOutboxStore, Outbox, type PushRequest, type PushResponse } from "../src/sync.js";
-import { UUID_RE, uuidv7 } from "../src/uuid.js";
+import { MemoryOutboxStore, Outbox, type PushRequest, type PushResponse } from "../src/sync";
+import { UUID_RE, uuidv7 } from "../src/uuid";
 
 describe("uuidv7", () => {
   it("is a valid v7 UUID", () => {

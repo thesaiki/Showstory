@@ -1,4 +1,4 @@
-import { uuidv7 } from "./uuid.js";
+import { uuidv7 } from "./uuid";
 
 /**
  * Offline sync contract shared by the app and the API.

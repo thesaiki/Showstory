@@ -259,6 +259,13 @@ describe("ranking, recap and export", () => {
     expect(a.disagreements.find((d: { kind: string }) => d.kind === "item").label).toBe("Updated kitchen");
   });
 
+  it("leaves homes nobody has seen yet out of the ranking", async () => {
+    const c = await realtor.post(`/v1/stories/${storyId}/listings`, { source: "manual", addressLine: "9 Future Lane", municipality: "Toronto", priceCents: 90_000_000, beds: 3 });
+    await realtor.post(`/v1/stories/${storyId}/showings`, { listingId: c.json().id, startsAt: "2030-01-05T10:00:00-05:00", endsAt: "2030-01-05T10:30:00-05:00" });
+    const homes = (await alex.api.get(`/v1/stories/${storyId}/ranking`)).json().homes;
+    expect(homes.find((h: { listingId: string }) => h.listingId === c.json().id)).toBeUndefined();
+  });
+
   it("day recap orders the showings and includes both buyers", async () => {
     const r = (await realtor.get(`/v1/stories/${storyId}/day?date=2026-12-05`)).json();
     expect(r.stops.map((s: { id: string }) => s.id)).toEqual([showingA, showingB]);

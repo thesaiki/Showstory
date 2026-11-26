@@ -1,4 +1,4 @@
-import type { Cents } from "./money.js";
+import type { Cents } from "./money";
 
 export type Rating = "bad" | "good" | "better" | "best";
 export const RATING_VALUE: Record<Rating, number> = { bad: 0, good: 1, better: 2, best: 3 };

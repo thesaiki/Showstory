@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from "fastify";
+import cors from "@fastify/cors";
 import { ZodError } from "zod";
 import { verifyAccessToken } from "./auth.js";
 import type { Db } from "./db.js";
@@ -18,6 +19,8 @@ export interface Deps {
   jwtSecret: string;
   appUrl: string;
   consent: ConsentText;
+  /** Web app origins allowed to call the API from a browser. */
+  corsOrigins?: string[];
   now?: () => number;
 }
 
@@ -31,6 +34,14 @@ export function buildApp(deps: Deps): FastifyInstance {
   const app = Fastify({ logger: false, bodyLimit: 15 * 1024 * 1024 });
 
   app.addContentTypeParser(["image/jpeg", "image/png", "image/heic", "audio/m4a", "audio/mp4", "audio/aac", "application/octet-stream"], { parseAs: "buffer" }, (_req, body, done) => done(null, body));
+
+  app.register(cors, {
+    origin: deps.corsOrigins ?? false,
+    methods: ["GET", "POST", "PATCH", "PUT"],
+    allowedHeaders: ["authorization", "content-type", "idempotency-key"],
+    exposedHeaders: ["idempotent-replayed", "retry-after", "content-disposition"],
+    maxAge: 600,
+  });
 
   app.addHook("onRequest", async (req) => {
     const h = req.headers.authorization;

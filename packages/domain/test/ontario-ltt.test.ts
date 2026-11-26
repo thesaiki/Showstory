@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LTT_TABLES, findTable, quoteLtt, taxFromBrackets } from "../src/jurisdiction/ontario-ltt.js";
-import { dollars } from "../src/money.js";
+import { LTT_TABLES, findTable, quoteLtt, taxFromBrackets } from "../src/jurisdiction/ontario-ltt";
+import { dollars } from "../src/money";
 
 describe("Ontario land transfer tax", () => {
   const on = findTable("CA-ON", "2026-11-26").brackets;

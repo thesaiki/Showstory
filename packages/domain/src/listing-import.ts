@@ -1,4 +1,4 @@
-import { dollars, type Cents } from "./money.js";
+import { dollars, type Cents } from "./money";
 
 /**
  * Listing import that keeps FACTS only.

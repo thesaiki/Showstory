@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { evaluateRule, rankListings, type RankInput } from "../src/ranking.js";
-import { dollars } from "../src/money.js";
+import { evaluateRule, rankListings, type RankInput } from "../src/ranking";
+import { dollars } from "../src/money";
 
 const base = (): RankInput => ({
   maxPrice: dollars(1_200_000),

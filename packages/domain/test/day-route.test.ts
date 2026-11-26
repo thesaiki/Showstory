@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderDay } from "../src/day-route.js";
+import { orderDay } from "../src/day-route";
 
 const s = (id: string, start: string, end: string) => ({
   id,

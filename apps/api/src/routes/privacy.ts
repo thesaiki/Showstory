@@ -12,6 +12,18 @@ import type { Deps } from "../app.js";
 export async function privacyRoutes(app: FastifyInstance, deps: Deps) {
   const { db } = deps;
 
+  app.get("/me", async (req) => {
+    const userId = requireUser(req);
+    const u = (await db.query("SELECT id, email, display_name FROM app_user WHERE id = $1", [userId])).rows[0];
+    const r = (await db.query("SELECT brokerage_name, subscription_status FROM realtor WHERE user_id = $1", [userId])).rows[0];
+    return {
+      userId,
+      email: u?.email ?? null,
+      displayName: u?.display_name ?? null,
+      realtor: r ? { brokerageName: r.brokerage_name, subscriptionStatus: r.subscription_status } : null,
+    };
+  });
+
   app.get("/me/data-export", async (req, reply) => {
     const userId = requireUser(req);
     const one = async (sql: string) => (await db.query(sql, [userId])).rows;

@@ -109,12 +109,13 @@ export async function buildRanking(db: Db, storyId: string, from?: string, to?: 
   for (const w of (await db.query("SELECT criterion_id, user_id, weight FROM criterion_weight WHERE story_id = $1", [storyId])).rows)
     (weights[w.user_id] ??= {})[w.criterion_id] = w.weight;
 
-  // "Homes viewed" = homes with a showing in range that isn't cancelled.
   const listings = (
     await db.query(
       `SELECT DISTINCT l.id, l.address_line, l.price_cents, l.property_type, l.beds, l.baths, l.garage, l.parking_spaces, l.sqft_range, l.taxes_annual_cents, l.condo_fee_monthly_cents, l.facts
          FROM listing l JOIN showing s ON s.listing_id = l.id
         WHERE l.story_id = $1 AND l.status = 'shared' AND s.status <> 'cancelled'
+          -- viewed = the showing has started, was marked done, or someone captured notes
+          AND (s.starts_at <= now() OR s.status = 'done' OR EXISTS (SELECT 1 FROM capture c WHERE c.showing_id = s.id))
           AND ($2::timestamptz IS NULL OR s.starts_at >= $2) AND ($3::timestamptz IS NULL OR s.starts_at < $3)`,
       [storyId, from ?? null, to ?? null],
     )

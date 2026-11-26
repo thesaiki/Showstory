@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { houseFacing, toCompass8, type LonLat } from "../src/orientation.js";
+import { houseFacing, toCompass8, type LonLat } from "../src/orientation";
 
 // A 10 m x 15 m house near Toronto (43.68 N). 1e-4 deg lat ≈ 11.1 m; 1e-4 deg lon ≈ 8.0 m here.
 const LAT = 43.68;

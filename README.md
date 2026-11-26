@@ -16,6 +16,8 @@ and a ranking that shows where partners agree and disagree. Launch region: Ontar
 |---|---|
 | `packages/domain` | Pure TypeScript shared by app and API: land transfer tax, ranking, listing import parsers, orientation, day route, sync outbox |
 | `apps/api` | Fastify API on PostgreSQL + PostGIS: auth, stories, consent, listings, showings, offline sync, ranking, CSV export, privacy |
+| `apps/mobile` | One Expo (SDK 58) codebase: realtor web app and buyer phone/tablet app. Offline capture on phones (SQLite outbox) |
+| `e2e` | Browser walkthrough of the web build as a realtor and a buyer |
 
 ## Running the tests
 
@@ -39,6 +41,25 @@ JWT_SECRET=$(openssl rand -hex 32) pnpm dev
 ```
 
 Sign-in codes and invitations are printed to the console in development.
+
+Test users (realtor@showingstory.test, alex@ and sam@showingstory.test) and a sample story:
+
+```sh
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/showstory pnpm --filter @showstory/api seed
+```
+
+Set `OPERATOR_LEGAL_NAME` to the legal entity that runs ShowingStory before any real buyer
+joins; the consent text names it, and production refuses to start without it.
+
+## Running the app
+
+```sh
+cd apps/mobile
+EXPO_PUBLIC_API_URL=http://localhost:3000 pnpm web    # realtor web app in the browser
+EXPO_PUBLIC_API_URL=http://<your-ip>:3000 pnpm start  # phone, via a development build
+```
+
+The API must allow the web origin: `CORS_ORIGINS=http://localhost:8081`.
 
 ## Ground rules
 

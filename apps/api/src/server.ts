@@ -23,5 +23,6 @@ const app = buildApp({
   jwtSecret: secret,
   appUrl: env("APP_URL", "http://localhost:8081"),
   consent: buildConsent(operator),
+  corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:8081").split(",").map((o) => o.trim()).filter(Boolean),
 });
 await app.listen({ host: "0.0.0.0", port: Number(env("PORT", "3000")) });

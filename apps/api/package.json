@@ -12,6 +12,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
     "@showstory/domain": "workspace:*",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",

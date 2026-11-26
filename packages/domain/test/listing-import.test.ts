@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addressKey, parseListingUrl, parsePastedListing } from "../src/listing-import.js";
-import { dollars } from "../src/money.js";
+import { addressKey, parseListingUrl, parsePastedListing } from "../src/listing-import";
+import { dollars } from "../src/money";
 
 const CLIENT_REPORT = `
 123 Maple Avenue, Toronto, ON M4E 1A1

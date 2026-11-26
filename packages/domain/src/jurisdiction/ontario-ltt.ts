@@ -1,4 +1,4 @@
-import { applyBps, dollars, type Cents } from "../money.js";
+import { applyBps, dollars, type Cents } from "../money";
 
 /**
  * Land transfer tax as dated, versioned rate tables.
