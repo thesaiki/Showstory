@@ -1,5 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import fastifyStatic from "@fastify/static";
+import path from "node:path";
 import { ZodError } from "zod";
 import { verifyAccessToken } from "./auth.js";
 import type { Db } from "./db.js";
@@ -21,6 +23,10 @@ export interface Deps {
   consent: ConsentText;
   /** Web app origins allowed to call the API from a browser. */
   corsOrigins?: string[];
+  /** Folder with the exported web app; when set, the API also serves it (one address for staging). */
+  webDir?: string;
+  /** Staging only: fixed sign-in code for @showingstory.test accounts. */
+  testLoginCode?: string;
   now?: () => number;
 }
 
@@ -66,6 +72,16 @@ export function buildApp(deps: Deps): FastifyInstance {
     await deps.db.query("SELECT 1");
     return { ok: true };
   });
+
+  if (deps.webDir) {
+    const root = path.resolve(deps.webDir);
+    app.register(fastifyStatic, { root, wildcard: false, index: ["index.html"] });
+    // Single-page app: any other GET that isn't an API call gets index.html.
+    app.setNotFoundHandler((req, reply) => {
+      if (req.method === "GET" && !req.url.startsWith("/v1/") && req.url !== "/healthz") return reply.sendFile("index.html");
+      return reply.code(404).send({ error: "not_found" });
+    });
+  }
 
   app.register(async (v1) => {
     await authRoutes(v1, deps);

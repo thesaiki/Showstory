@@ -26,7 +26,8 @@ export async function migrate(db: Db): Promise<string[]> {
   return applied;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+// Run only as the `migrate` entry point (also inside a bundle, where import.meta.url is shared).
+if (/^migrate\.(ts|m?js)$/.test(path.basename(process.argv[1] ?? ""))) {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is required");
   const db = createPool(url);

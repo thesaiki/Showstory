@@ -1,0 +1,26 @@
+#cloud-config
+# Filled in by provision.sh. Files are base64 so their content passes through unchanged.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - curl
+  - openssl
+ssh_pwauth: false
+write_files:
+  - path: /opt/showstory/compose.yaml
+    encoding: b64
+    content: __COMPOSE_B64__
+  - path: /opt/showstory/Caddyfile
+    encoding: b64
+    content: __CADDY_B64__
+  - path: /opt/showstory/start.sh
+    permissions: "0755"
+    encoding: b64
+    content: __START_B64__
+  - path: /opt/showstory/deploy.env
+    permissions: "0600"
+    encoding: b64
+    content: __DEPLOYENV_B64__
+runcmd:
+  - [bash, /opt/showstory/start.sh]

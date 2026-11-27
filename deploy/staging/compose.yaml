@@ -1,0 +1,61 @@
+# Staging on one Akamai server in Toronto: Postgres+PostGIS, the API (which also serves the
+# web app), and Caddy for HTTPS with an automatic Let's Encrypt certificate.
+# Only ports 80 and 443 are published; the database and API are reachable only inside.
+name: showstory-staging
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: showstory
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d showstory"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    image: node:22-bookworm-slim
+    restart: unless-stopped
+    working_dir: /app
+    # The seed is idempotent and refuses to run in production.
+    command: ["sh", "-c", "node api/dist/seed.mjs && exec node api/dist/server.mjs"]
+    environment:
+      NODE_ENV: staging
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/showstory
+      JWT_SECRET: ${JWT_SECRET:?}
+      TEST_LOGIN_CODE: ${TEST_LOGIN_CODE:?}
+      WEB_DIR: /app/web
+      BLOB_DIR: /data/blobs
+      APP_URL: https://${SITE_ADDRESS:?}
+      PORT: "3000"
+    volumes:
+      - ./app:/app:ro
+      - blobs:/data/blobs
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  db: {}
+  blobs: {}
+  caddy_data: {}
+  caddy_config: {}

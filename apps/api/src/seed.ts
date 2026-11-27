@@ -8,7 +8,6 @@
  * Safe to run twice: listings dedupe by address and a second run reuses the story.
  * Refuses to run when NODE_ENV=production.
  */
-import { fileURLToPath } from "node:url";
 import path from "node:path";
 import os from "node:os";
 import { uuidv7 } from "@showstory/domain";
@@ -92,7 +91,7 @@ export async function seed(databaseUrl: string, log: (s: string) => void = conso
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (/^seed\.(ts|m?js)$/.test(path.basename(process.argv[1] ?? ""))) {
   if (process.env.NODE_ENV === "production") throw new Error("Refusing to seed test users in production");
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is required");

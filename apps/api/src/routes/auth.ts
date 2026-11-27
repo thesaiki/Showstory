@@ -17,7 +17,9 @@ const REFRESH_TTL_DAYS = 60;
 export async function authRoutes(app: FastifyInstance, deps: Deps) {
   app.post("/auth/code", async (req) => {
     const { email } = z.object({ email: z.string().email().max(254) }).parse(req.body);
-    const code = sixDigitCode();
+    // Staging only: seeded @showingstory.test accounts get a fixed code, because staging
+    // sends no real email. Real addresses always get a random code. Never set in production.
+    const code = deps.testLoginCode && isTestAccount(email) ? deps.testLoginCode : sixDigitCode();
     await deps.db.query(
       `INSERT INTO auth_code (email, code_sha256, attempts, expires_at)
        VALUES ($1, $2, 0, now() + make_interval(mins => $3))
@@ -85,6 +87,9 @@ export async function authRoutes(app: FastifyInstance, deps: Deps) {
     });
   });
 }
+
+export const TEST_ACCOUNT_DOMAIN = "@showingstory.test";
+export const isTestAccount = (email: string) => email.trim().toLowerCase().endsWith(TEST_ACCOUNT_DOMAIN);
 
 async function issueTokens(tx: { query: (q: string, p: unknown[]) => Promise<unknown> }, userId: string, deps: Deps) {
   const refreshToken = randomToken();

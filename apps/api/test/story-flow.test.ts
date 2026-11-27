@@ -333,6 +333,11 @@ describe("auth", () => {
     expect((await h.app.inject({ method: "POST", url: "/v1/auth/refresh", payload: { refreshToken: t1 } })).statusCode).toBe(401);
   });
 
+  it("gives no fixed code unless the test-login setting is on", async () => {
+    await h.app.inject({ method: "POST", url: "/v1/auth/code", payload: { email: "pat@showingstory.test" } });
+    expect(h.mailer.lastTo("pat@showingstory.test")!.text).not.toMatch(/246810/);
+  });
+
   it("rejects unsigned requests", async () => {
     const r = await h.app.inject({ method: "GET", url: "/v1/stories", headers: { authorization: "Bearer nope" } });
     expect(r.statusCode).toBe(401);

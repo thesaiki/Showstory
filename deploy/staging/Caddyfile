@@ -1,0 +1,11 @@
+{$SITE_ADDRESS} {
+	encode gzip
+	reverse_proxy api:3000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Staging holds test data only and must not appear in search results.
+		X-Robots-Tag "noindex, nofollow"
+	}
+}

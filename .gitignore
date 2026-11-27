@@ -7,3 +7,4 @@ coverage/
 .expo/
 apps/mobile/dist/
 .data/
+deploy/staging/out/
